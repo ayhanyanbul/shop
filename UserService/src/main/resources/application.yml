@@ -4,8 +4,14 @@ server:
 spring:
   application:
     name: user-service
+  web:
+    locale: tr
+    locale-resolver: accept-header
+  messages:
+    basename: user-messages,common-messages
+    fallback-to-system-locale: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/userdb
+    url: jdbc:postgresql://localhost:5433/userdb
     username: shop
     password: shop
   jpa:

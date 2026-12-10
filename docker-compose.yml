@@ -1,3 +1,18 @@
+# Altyapi (postgres, kafka, kafka-ui):      docker compose up -d
+# Altyapi + uygulama servisleri:           docker compose --profile apps up -d --build
+#
+# Servis portlari ortam degiskeniyle degistirilebilir (IDE'de calisan servislerle cakismamak icin):
+#   USER_SERVICE_PORT=18081 PRODUCT_SERVICE_PORT=18082 GATEWAY_PORT=18080 docker compose --profile apps up -d
+
+x-app: &app
+  profiles: ["apps"]
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    kafka:
+      condition: service_started
+
 services:
   postgres:
     image: postgres:16
@@ -7,10 +22,15 @@ services:
       POSTGRES_PASSWORD: shop
       POSTGRES_DB: postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./infra/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   kafka:
     image: apache/kafka:3.8.0
@@ -41,6 +61,56 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
+
+  user-service:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: UserService
+    image: shopcore/user-service
+    container_name: shop-user-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/userdb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    ports:
+      - "${USER_SERVICE_PORT:-8081}:8081"
+
+  product-service:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: ProductService
+    image: shopcore/product-service
+    container_name: shop-product-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/productdb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    ports:
+      - "${PRODUCT_SERVICE_PORT:-8082}:8082"
+
+  api-gateway:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: ApiGateway
+    image: shopcore/api-gateway
+    container_name: shop-api-gateway
+    depends_on:
+      - user-service
+      - product-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+
+  redis:
+    image: redis:7-alpine
+    container_name: shop-redis
+    ports:
+      - "6379:6379"
 
 volumes:
   postgres-data:

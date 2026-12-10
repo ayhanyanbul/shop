@@ -2,10 +2,19 @@ server:
   port: 8082
 
 spring:
+  services:
+    product:
+      url: http://localhost:8082
   application:
     name: product-service
+  web:
+    locale: tr
+    locale-resolver: accept-header
+  messages:
+    basename: product-messages,common-messages
+    fallback-to-system-locale: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/productdb
+    url: jdbc:postgresql://localhost:5433/productdb
     username: shop
     password: shop
   jpa:
@@ -24,7 +33,14 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cache:
+    type: redis
+    redis:
+      time-to-live: 60s
 management:
   endpoints:
     web:

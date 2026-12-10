@@ -1,6 +1,5 @@
 package com.shopcore.events;
 
-/** Kafka topic isimleri tek yerde tutulur. */
 public final class Topics {
     private Topics() {}
 
@@ -11,4 +10,6 @@ public final class Topics {
     public static final String PAYMENT_FAILED = "payment.failed";
     public static final String ORDER_CONFIRMED = "order.confirmed";
     public static final String ORDER_CANCELLED = "order.cancelled";
+    public static final String USER_CREATED = "user.created";
+    public static final String PRODUCT_CREATED = "product.created";
 }

@@ -19,6 +19,7 @@
 
     <modules>
         <module>common-events</module>
+        <module>common-api</module>
         <module>ApiGateway</module>
         <module>UserService</module>
         <module>ProductService</module>
@@ -45,6 +46,11 @@
             <dependency>
                 <groupId>com.shopcore</groupId>
                 <artifactId>common-events</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.shopcore</groupId>
+                <artifactId>common-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
